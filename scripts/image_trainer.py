@@ -139,6 +139,8 @@ def create_config(task_id, model_path, model_name, model_type, expected_repo_nam
                     "huber_schedule",
                 ]:
                     if optional_key in lrs_settings:
+                        if optional_key in config and config[optional_key] != lrs_settings[optional_key]:
+                            print(f"INFO: LRS Override - Changing {optional_key} from {config[optional_key]} to {lrs_settings[optional_key]}", flush=True)
                         config[optional_key] = lrs_settings[optional_key]
             else:
                 print(f"Warning: No LRS configuration found for model '{model_name}'", flush=True)
@@ -255,8 +257,12 @@ def create_config(task_id, model_path, model_name, model_type, expected_repo_nam
             else:
                 network_config = config_mapping[network_config_person[model_name]]
 
-            config["network_dim"] = 512
-            config["network_alpha"] = 512
+            # HANYA override jika nilai di config masih -1 (default placeholder)
+            if config.get("network_dim") == -1:
+                config["network_dim"] = 512
+            if config.get("network_alpha") == -1:
+                config["network_alpha"] = 512
+
             config["network_args"] = network_config["network_args"]
 
         config_path = os.path.join(train_cst.IMAGE_CONTAINER_CONFIG_SAVE_PATH, f"{task_id}.toml")
